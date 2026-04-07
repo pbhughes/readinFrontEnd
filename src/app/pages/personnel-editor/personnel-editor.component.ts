@@ -9,7 +9,7 @@ import { Personnel, PersonnelDto } from '../../models/models';
 import { ReadIn } from '../../models/models';
 import { FmtDatePipe, ClassBadgeClassPipe } from '../../pipes/pipes';
 
-const CLEARANCE_LEVELS = ['Secret', 'Top Secret', 'Top Secret / SCI', 'Top Secret / SAR', 'Q Clearance', 'L Clearance'];
+const CLEARANCE_LEVELS = ['None', 'Secret', 'Top Secret', 'Top Secret / SCI', 'Top Secret / SAR', 'Q Clearance', 'L Clearance'];
 
 const COUNTRIES = [
   { name: 'United States', code: 'US' },
@@ -155,7 +155,7 @@ export class PersonnelEditorComponent implements OnInit {
     private toast: ToastService,
     private router: Router,
     private route: ActivatedRoute,
-  ) {}
+  ) { }
 
   async ngOnInit(): Promise<void> {
     const id = this.route.snapshot.paramMap.get('id');
@@ -167,10 +167,10 @@ export class PersonnelEditorComponent implements OnInit {
     this.activePage.set(1);
     if (person) {
       this.personId = person.id;
-      this.form = { 
-        name: person.name, 
-        rank: person.rank, 
-        organization: person.organization, 
+      this.form = {
+        name: person.name,
+        rank: person.rank,
+        organization: person.organization,
         clearanceLevel: person.clearanceLevel,
         phone: person.phone,
         countryCode: person.countryCode,

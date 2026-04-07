@@ -87,6 +87,7 @@ export interface UserInfo {
   sub?: string;
   email?: string;
   name?: string;
+  phone_number?: string;
   permissions: string[];
   isAdmin: boolean;
   isViewer: boolean;

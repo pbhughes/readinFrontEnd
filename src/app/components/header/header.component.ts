@@ -33,6 +33,10 @@ import { UserService } from '../../services/user.service';
             </button>
             <div class="user-claims-menu" *ngIf="menuOpen()" role="menu">
               <div class="claims-title">OpenID/Profile Claims</div>
+              <div *ngIf="userSvc.userInfo()?.phone_number" class="claim-row phone-claim">
+                <span class="claim-key">phone_number</span>
+                <span class="claim-val">{{ userSvc.userInfo()?.phone_number }}</span>
+              </div>
               <ng-container *ngIf="userSvc.getProfileClaims().length > 0; else noClaims">
                 <div class="claim-row" *ngFor="let claim of userSvc.getProfileClaims()">
                   <span class="claim-key">{{ claim[0] }}</span>
@@ -56,7 +60,7 @@ export class HeaderComponent {
   menuOpen = signal(false);
   origin = window.location.origin;
 
-  constructor(public auth: AuthService, public userSvc: UserService) {}
+  constructor(public auth: AuthService, public userSvc: UserService) { }
 
   toggleMenu(e: Event): void {
     e.stopPropagation();
