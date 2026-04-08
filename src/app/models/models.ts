@@ -83,6 +83,11 @@ export interface AuditLog {
   details: string;
 }
 
+export interface InviteRequest {
+  email: string;
+  name: string;
+}
+
 export interface UserInfo {
   sub?: string;
   email?: string;

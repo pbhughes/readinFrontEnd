@@ -17,29 +17,44 @@ export class UserService {
 
   async load(): Promise<void> {
     try {
-      const info = await firstValueFrom(this.api.getUserInfo());
-      this.userInfo.set(info);
-    } catch {
-      this.userInfo.set({ isAdmin: false, isViewer: true, permissions: [] });
-    }
-
-    try {
       const claims = await firstValueFrom(this.auth0.idTokenClaims$);
       this.idTokenClaims.set(claims as Record<string, any> | null);
 
-      // Extract phone number from claims if available
-      if (claims?.phone_number) {
-        this.userInfo.update(info => {
-          if (!info) return info;
-          return {
-            ...info,
-            phone_number: claims.phone_number,
-          };
-        });
-      }
-    } catch {
+      // Extract admin status and other info from Auth0 claims
+      const claimsObj = claims as Record<string, any> | null | undefined;
+      const isAdmin = this.isAdminFromClaims(claimsObj);
+
+      this.userInfo.set({
+        sub: claimsObj?.['sub'],
+        email: claimsObj?.['email'],
+        name: claimsObj?.['name'],
+        phone_number: claimsObj?.['phone_number'],
+        permissions: claimsObj?.['permissions'] || [],
+        isAdmin,
+        isViewer: !isAdmin,
+      });
+    } catch (err) {
       this.idTokenClaims.set(null);
+      this.userInfo.set({ isAdmin: false, isViewer: true, permissions: [] });
     }
+  }
+
+  private isAdminFromClaims(claims: Record<string, any> | null | undefined): boolean {
+    if (!claims) return false;
+    // Check for custom claim
+    if (claims['https://readintracker/admin'] === true) return true;
+    // Check for admin in roles array
+    if (Array.isArray(claims['roles']) && claims['roles'].includes('admin')) return true;
+    // Check for direct admin claim
+    if (claims['admin'] === true) return true;
+    return false;
+  }
+
+  getRoles(): string[] {
+    const claims = this.idTokenClaims();
+    if (!claims) return [];
+    const roles = claims['roles'];
+    return Array.isArray(roles) ? roles : [];
   }
 
   getProfileClaims(): [string, string][] {

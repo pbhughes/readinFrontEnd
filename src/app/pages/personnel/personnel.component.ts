@@ -47,6 +47,7 @@ import { FmtDatePipe, ClassBadgeClassPipe } from '../../pipes/pipes';
             <td><span [class]="p.isActive ? 'badge badge-active' : 'badge badge-inactive'">{{ p.isActive ? 'Active' : 'Inactive' }}</span></td>
             <td *ngIf="userSvc.canWrite()" style="display:flex;gap:6px;flex-wrap:wrap">
               <a class="btn btn-ghost btn-sm" [routerLink]="['/personnel/edit', p.id]" (click)="$event.stopPropagation()">Edit</a>
+              <button class="btn btn-ghost btn-sm" (click)="$event.stopPropagation(); invite(p)" *ngIf="p.emailAddress">Invite</button>
               <button class="btn btn-ghost btn-sm" (click)="$event.stopPropagation(); viewReadIns(p)">Read-Ins</button>
               <button class="btn btn-danger btn-sm" (click)="$event.stopPropagation(); deactivate(p)">Deactivate</button>
             </td>
@@ -131,7 +132,7 @@ export class PersonnelComponent implements OnInit {
     private toast: ToastService,
     private router: Router,
     public userSvc: UserService,
-  ) {}
+  ) { }
 
   openEditor(id: number): void {
     this.router.navigate(['/personnel/edit', id]);
@@ -169,6 +170,19 @@ export class PersonnelComponent implements OnInit {
     const readIns = await firstValueFrom(this.api.getPersonnelReadIns(p.id)).catch(() => [] as ReadIn[]);
     this.modalReadIns.set(readIns);
     this.modalPerson.set(p);
+  }
+
+  async invite(p: Personnel): Promise<void> {
+    if (!p.emailAddress) {
+      this.toast.error('No email address available for this personnel');
+      return;
+    }
+    try {
+      await firstValueFrom(this.api.invite({ email: p.emailAddress, name: p.name }));
+      this.toast.show(`Invitation sent to ${p.emailAddress}`);
+    } catch (err: any) {
+      this.toast.error(`Invite failed: ${err?.message ?? 'Unknown error'}`);
+    }
   }
 
   closeModal(e: MouseEvent): void {

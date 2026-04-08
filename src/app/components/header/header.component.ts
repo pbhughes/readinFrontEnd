@@ -37,6 +37,10 @@ import { UserService } from '../../services/user.service';
                 <span class="claim-key">phone_number</span>
                 <span class="claim-val">{{ userSvc.userInfo()?.phone_number }}</span>
               </div>
+              <div *ngIf="userSvc.getRoles().length > 0" class="claim-row">
+                <span class="claim-key">roles</span>
+                <span class="claim-val">{{ userSvc.getRoles().join(', ') }}</span>
+              </div>
               <ng-container *ngIf="userSvc.getProfileClaims().length > 0; else noClaims">
                 <div class="claim-row" *ngFor="let claim of userSvc.getProfileClaims()">
                   <span class="claim-key">{{ claim[0] }}</span>

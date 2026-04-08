@@ -8,12 +8,12 @@ import {
   Project, ProjectDto,
   ReadIn, ReadInDto, ReadOutDto,
   ChatMessage, ChatMessageDto,
-  AuditLog, UserInfo,
+  AuditLog, UserInfo, InviteRequest,
 } from '../models/models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
-  constructor(private http: HttpClient, private config: ApiConfigService) {}
+  constructor(private http: HttpClient, private config: ApiConfigService) { }
 
   private url(path: string): string {
     return `${this.config.base}${path}`;
@@ -97,6 +97,11 @@ export class ApiService {
   }
   downloadFile(container: string, blobName: string): Observable<Blob> {
     return this.http.get(this.url(`/files/${container}/${encodeURIComponent(blobName)}`), { responseType: 'blob' });
+  }
+
+  // ── Invite ───────────────────────────────────────────────────────────────
+  invite(request: InviteRequest): Observable<void> {
+    return this.http.post<void>(this.url('/invite'), request);
   }
   uploadFile(container: string, blobName: string, file: File, personnelId: number): Observable<void> {
     const form = new FormData();

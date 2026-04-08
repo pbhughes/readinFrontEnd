@@ -22,7 +22,7 @@ export const appConfig: ApplicationConfig = {
       authorizationParams: {
         redirect_uri: window.location.origin,
         audience: environment.auth0.audience,
-        scope: 'openid profile email read:data phone',
+        scope: 'openid profile email read:data phone roles',
       },
       cacheLocation: 'localstorage',
       useRefreshTokens: true,
